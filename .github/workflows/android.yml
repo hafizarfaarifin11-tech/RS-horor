@@ -28,9 +28,12 @@ jobs:
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "build-tools;36.1.0" "platform-tools" "platforms;android-36" || true
       - name: Bikin preset Android
         run: |
+          sed -i '/renderer\/rendering_method/d' "$DIR/project.godot"
           cat >> "$DIR/project.godot" << 'EOF'
 
           [rendering]
+          renderer/rendering_method="gl_compatibility"
+          renderer/rendering_method.mobile="gl_compatibility"
           textures/vram_compression/import_etc2_astc=true
           EOF
           cat > "$DIR/export_presets.cfg" << 'EOF'
@@ -44,7 +47,7 @@ jobs:
           export_path="../RS_Terkutuk.apk"
           [preset.0.options]
           architectures/arm64-v8a=true
-          architectures/armeabi-v7a=false
+          architectures/armeabi-v7a=true
           version/code=1
           version/name="1.0"
           package/unique_name="com.bre.rsterkutuk"
