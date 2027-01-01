@@ -41,21 +41,24 @@ jobs:
           export_filter="all_resources"
           include_filter=""
           exclude_filter=""
-          export_path="../bus.apk"
+          export_path="../RS_Terkutuk.apk"
           [preset.0.options]
           architectures/arm64-v8a=true
           architectures/armeabi-v7a=false
           version/code=1
           version/name="1.0"
-          package/unique_name="com.bre.bussimulator"
-          package/name="Bus Simulator Gokil"
+          package/unique_name="com.bre.rsterkutuk"
+          package/name="RS Terkutuk"
           package/signed=true
           EOF
       - name: Export jadi APK
         run: |
           cd "$DIR"
-          godot --headless --export-debug "Android" ../rs_horrrorrr.apk
+          godot --headless --export-debug "Android" ../RS_Terkutuk.apk
+      - name: Cari APK
+        run: find . -name "*.apk"
       - uses: actions/upload-artifact@v4
         with:
-          name: bus-apk
-          path: game/bus.apk
+          name: RS_Terkutuk
+          path: "**/*.apk"
+          if-no-files-found: error
