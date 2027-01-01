@@ -1,0 +1,61 @@
+name: Build APK
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bongkar zip project
+        run: |
+          unzip -o *.zip -d game
+          FILE=$(find game -name project.godot | head -1)
+          DIR=$(dirname "$FILE")
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
+          echo "Project ada di: $DIR"
+      - name: Setup template
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/
+          mv /root/.local/share/godot/export_templates/4.8.stable ~/.local/share/godot/export_templates/
+          mkdir -p ~/.config/
+          mv /root/.config/godot ~/.config/godot
+      - name: Install build-tools
+        run: |
+          SDKMANAGER=$(find /opt /usr -name sdkmanager -type f 2>/dev/null | head -1)
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "build-tools;36.1.0" "platform-tools" "platforms;android-36" || true
+      - name: Bikin preset Android
+        run: |
+          cat >> "$DIR/project.godot" << 'EOF'
+
+          [rendering]
+          textures/vram_compression/import_etc2_astc=true
+          EOF
+          cat > "$DIR/export_presets.cfg" << 'EOF'
+          [preset.0]
+          name="Android"
+          platform="Android"
+          runnable=true
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="../bus.apk"
+          [preset.0.options]
+          architectures/arm64-v8a=true
+          architectures/armeabi-v7a=false
+          version/code=1
+          version/name="1.0"
+          package/unique_name="com.bre.bussimulator"
+          package/name="Bus Simulator Gokil"
+          package/signed=true
+          EOF
+      - name: Export jadi APK
+        run: |
+          cd "$DIR"
+          godot --headless --export-debug "Android" ../rs_horrrorrr.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bus-apk
+          path: game/bus.apk
